@@ -14,7 +14,7 @@ from static_core.ollama_client import OllamaUnavailable, generate_reply
 from static_core.planner import classify_intent
 from static_core.schemas import (
     ChatRequest, ChatResponse, FileSearchRequest, FolderGrantRequest,
-    HealthResponse, MemoryCreateRequest, MemoryToggleRequest,
+    HealthResponse, MemoryCreateRequest, MemoryToggleRequest, MemoryUpdateRequest,
 )
 
 
@@ -112,6 +112,16 @@ async def memory_create(request: MemoryCreateRequest):
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.put("/api/memory/{memory_id}")
+async def memory_update(memory_id: int, request: MemoryUpdateRequest):
+    try:
+        if not storage.update_memory(memory_id, request.content):
+            raise HTTPException(status_code=404, detail="Saved note not found.")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"updated": True}
 
 
 @app.delete("/api/memory/{memory_id}")
