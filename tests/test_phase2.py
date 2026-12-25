@@ -28,6 +28,8 @@ def test_memory_can_be_saved_retrieved_and_deleted(tmp_path, monkeypatch):
     item = storage.save_memory("My current project is STATIC")
     assert item["content"] == "My current project is STATIC"
     assert storage.search_memories("current project") == ["My current project is STATIC"]
+    assert storage.update_memory(item["id"], "My current project is still STATIC") is True
+    assert storage.list_memories()[0]["content"] == "My current project is still STATIC"
     assert storage.delete_memory(item["id"]) is True
     assert storage.list_memories() == []
 
@@ -117,6 +119,12 @@ def test_api_memory_requires_enable_and_supports_delete(tmp_path, monkeypatch):
     created = client.post("/api/memory", json={"content": "A private note"})
     assert created.status_code == 200
     assert client.get("/api/memory").json()["items"][0]["content"] == "A private note"
+    edited = client.put(
+        f"/api/memory/{created.json()['id']}",
+        json={"content": "An edited private note"},
+    )
+    assert edited.status_code == 200
+    assert client.get("/api/memory").json()["items"][0]["content"] == "An edited private note"
     deleted = client.delete(f"/api/memory/{created.json()['id']}")
     assert deleted.status_code == 200
 
