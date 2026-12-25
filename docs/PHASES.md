@@ -12,7 +12,7 @@
 
 ## Phase 2 — Private context
 - [x] Opt-in local memory, disabled by default.
-- [x] Manual save only; inspect, individual delete, and delete-all controls.
+- [x] Manual save only; inspect, edit, individual delete, and delete-all controls.
 - [x] Disable memory retrieval without silently deleting saved notes.
 - [x] Credential-like memory content rejection.
 - [x] Relevant memory retrieval sent only to loopback Ollama, clearly marked as untrusted reference data.
