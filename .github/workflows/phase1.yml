@@ -1,8 +1,8 @@
-name: Phase 1 checks
+name: STATIC checks
 
 on:
   push:
-    branches: ["main", "phase-1/**"]
+    branches: ["main", "phase-1/**", "phase-2/**"]
   pull_request:
     branches: ["main"]
 
