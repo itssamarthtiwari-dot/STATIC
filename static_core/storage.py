@@ -1,10 +1,19 @@
 """Local SQLite storage for explicitly opted-in memory and folder grants."""
 import os
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any
 
 from static_core.config import settings
+
+_SECRET_PATTERNS = (
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", re.I),
+    re.compile(r"\b(?:password|passwd|api[_-]?key|secret|access[_-]?token)\s*[:=]\s*\S+", re.I),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bBearer\s+[A-Za-z0-9._~-]{16,}", re.I),
+    re.compile(r"\bsk-[A-Za-z0-9]{24,}\b"),
+)
 
 
 def data_directory() -> Path:
@@ -73,6 +82,10 @@ def set_memory_enabled(enabled: bool) -> None:
 def save_memory(content: str) -> dict[str, Any]:
     if not memory_enabled():
         raise PermissionError("Enable private memory before saving anything.")
+    if any(pattern.search(content) for pattern in _SECRET_PATTERNS):
+        raise ValueError(
+            "This looks like a password, token, or private key. STATIC will not store credentials."
+        )
     with connect() as db:
         cursor = db.execute("INSERT INTO memories(content) VALUES(?)", (content.strip(),))
         db.execute(
