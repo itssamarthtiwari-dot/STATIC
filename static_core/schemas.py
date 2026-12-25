@@ -10,6 +10,7 @@ class ChatResponse(BaseModel):
     intent: str
     model: str
     local_only: bool = True
+    memories_used: int = 0
 
 
 class HealthResponse(BaseModel):
@@ -17,3 +18,25 @@ class HealthResponse(BaseModel):
     app: str
     local_only: bool
     ollama_configured: bool
+
+
+class MemoryToggleRequest(BaseModel):
+    enabled: bool
+
+
+class MemoryCreateRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class FolderGrantRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=1000)
+    confirmed: bool = False
+
+
+class FileSearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=200)
+    folder_id: int | None = Field(default=None, ge=1)
+
+
+class MemoryUpdateRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)

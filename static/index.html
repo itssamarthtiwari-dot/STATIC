@@ -21,14 +21,49 @@
     <section class="chat-panel" aria-label="Chat with STATIC">
       <div class="panel-heading"><div><p class="eyebrow">LOCAL CORE</p><h2>Conversation</h2></div><span class="local-tag">ON-DEVICE ROUTE</span></div>
       <div id="messages" class="messages" aria-live="polite">
-        <article class="message assistant"><span class="speaker">STATIC</span><p>Core interface ready. Connect Ollama locally, then ask me something.</p></article>
+        <article class="message assistant"><span class="speaker">STATIC</span><p>Core interface ready. Your memory and folders are private and off until you enable or approve them.</p></article>
       </div>
       <form id="chat-form" class="composer">
         <label class="sr-only" for="prompt">Message STATIC</label>
         <textarea id="prompt" rows="2" maxlength="8000" placeholder="Ask STATIC anything…" required></textarea>
         <button id="send" type="submit">Send <span aria-hidden="true">↗</span></button>
       </form>
-      <p class="footnote">Phase 1 · No file access, web browsing, memory, or desktop actions are enabled.</p>
+      <p class="footnote">Local inference only. No web access, microphone, or desktop actions are enabled.</p>
+    </section>
+
+    <section class="tools-grid" aria-label="Private context controls">
+      <article class="tool-panel">
+        <div class="panel-heading"><div><p class="eyebrow">PRIVATE CONTEXT</p><h2>Personal memory</h2></div><span id="memory-state" class="state-tag">OFF</span></div>
+        <p class="tool-copy">Memory starts disabled. When enabled, STATIC can use only the notes you explicitly save. Notes stay in a local SQLite database on this PC.</p>
+        <label class="toggle-row"><input id="memory-toggle" type="checkbox"><span>Enable private memory</span></label>
+        <form id="memory-form" class="stack-form">
+          <label for="memory-content">Save a note yourself</label>
+          <textarea id="memory-content" rows="3" maxlength="4000" placeholder="A preference, project detail, or reminder…"></textarea>
+          <button id="memory-save" type="submit" disabled>Save note</button>
+        </form>
+        <div class="inline-heading"><span>Saved notes</span><button id="memory-clear" class="text-button" type="button">Delete all</button></div>
+        <div id="memory-list" class="item-list"><p class="muted">Loading memory settings…</p></div>
+        <p class="fine-print">Local SQLite storage is not encrypted by this app. Use Windows device encryption and your own Windows account protection. Never save passwords, recovery codes, or API keys here.</p>
+      </article>
+
+      <article class="tool-panel">
+        <div class="panel-heading"><div><p class="eyebrow">READ-ONLY ACCESS</p><h2>File Hunter</h2></div><span class="state-tag">APPROVAL REQUIRED</span></div>
+        <p class="tool-copy">Approve individual folders. STATIC can search plain-text files inside them, but cannot edit, move, or delete your files.</p>
+        <form id="folder-form" class="stack-form">
+          <label for="folder-path">Folder path on this PC</label>
+          <input id="folder-path" type="text" maxlength="1000" placeholder="e.g. C:\Users\You\Documents" required>
+          <button type="submit">Review and grant read-only access</button>
+        </form>
+        <div class="inline-heading"><span>Approved folders</span></div>
+        <div id="folder-list" class="item-list"><p class="muted">No folders approved.</p></div>
+        <form id="file-search-form" class="stack-form search-form">
+          <label for="file-query">Search approved folders</label>
+          <input id="file-query" type="text" maxlength="200" placeholder="Search words…" required>
+          <button type="submit">Search files</button>
+        </form>
+        <div id="file-results" class="item-list" aria-live="polite"></div>
+        <p class="fine-print">Search is on demand, limited to .txt, .md, .csv and .log files. Hidden folders, symlinks, and common credential/system locations are skipped.</p>
+      </article>
     </section>
     <footer><span>STATIC / ETHICAL JARVIS</span><span>LOCAL BY DEFAULT · PERMISSION FIRST</span></footer>
   </main>
