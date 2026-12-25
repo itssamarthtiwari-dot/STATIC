@@ -139,6 +139,7 @@ def search_memories(query: str, limit: int = 5) -> list[str]:
 
 
 def add_allowed_folder(path: str) -> dict[str, Any]:
+    initialize()
     with connect() as db:
         cursor = db.execute("INSERT INTO allowed_folders(path) VALUES(?)", (path,))
         row = db.execute(
