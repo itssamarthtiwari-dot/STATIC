@@ -118,3 +118,28 @@ def test_untrusted_browser_origin_is_rejected():
         headers={"Origin": "https://evil.example"},
     )
     assert response.status_code == 403
+
+
+def test_chat_uses_saved_memory_only_after_opt_in(tmp_path, monkeypatch):
+    from static_core import main
+
+    monkeypatch.setattr(settings, "data_dir", str(tmp_path))
+    storage.set_memory_enabled(True)
+    storage.save_memory("The current project is STATIC")
+    captured = {}
+
+    async def fake_generate(message, intent, memory_context=None):
+        captured["memory_context"] = memory_context
+        return "Local test response"
+
+    monkeypatch.setattr(main, "generate_reply", fake_generate)
+    response = client.post("/api/chat", json={"message": "What is my current project?"})
+    assert response.status_code == 200
+    assert response.json()["memories_used"] == 1
+    assert captured["memory_context"] == ["The current project is STATIC"]
+
+    storage.set_memory_enabled(False)
+    response = client.post("/api/chat", json={"message": "What is my current project?"})
+    assert response.status_code == 200
+    assert response.json()["memories_used"] == 0
+    assert captured["memory_context"] == []
