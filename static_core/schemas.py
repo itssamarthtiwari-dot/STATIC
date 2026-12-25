@@ -36,3 +36,7 @@ class FolderGrantRequest(BaseModel):
 class FileSearchRequest(BaseModel):
     query: str = Field(min_length=2, max_length=200)
     folder_id: int | None = Field(default=None, ge=1)
+
+
+class MemoryUpdateRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
