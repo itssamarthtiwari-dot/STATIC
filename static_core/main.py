@@ -36,10 +36,7 @@ async def protect_browser_origin(request, call_next):
             f"http://localhost:{settings.port}",
         }
         if origin not in allowed:
-            return JSONResponse(
-                status_code=403,
-                content={"detail": "Untrusted browser origin"},
-            )
+            return JSONResponse(status_code=403, content={"detail": "Untrusted browser origin"})
     return await call_next(request)
 
 
@@ -108,6 +105,8 @@ async def memory_create(request: MemoryCreateRequest):
         return storage.save_memory(request.content)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.delete("/api/memory/{memory_id}")
