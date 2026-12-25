@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -15,10 +17,18 @@ from static_core.schemas import (
     HealthResponse, MemoryCreateRequest, MemoryToggleRequest,
 )
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    storage.initialize()
+    yield
+
+
 app = FastAPI(
     title="STATIC",
     description="Local-first, permissioned personal AI assistant",
     version="0.2.0",
+    lifespan=lifespan,
 )
 app.add_middleware(
     TrustedHostMiddleware,
@@ -38,11 +48,6 @@ async def protect_browser_origin(request, call_next):
         if origin not in allowed:
             return JSONResponse(status_code=403, content={"detail": "Untrusted browser origin"})
     return await call_next(request)
-
-
-@app.on_event("startup")
-async def startup():
-    storage.initialize()
 
 
 @app.get("/", include_in_schema=False)
