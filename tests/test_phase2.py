@@ -37,6 +37,16 @@ def test_disabling_memory_stops_retrieval_without_erasing_notes(tmp_path, monkey
     assert len(storage.list_memories()) == 1
 
 
+def test_memory_rejects_obvious_credentials(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "data_dir", str(tmp_path))
+    storage.set_memory_enabled(True)
+    try:
+        storage.save_memory("password=hunter2")
+        assert False, "Credential-like values must be rejected"
+    except ValueError:
+        pass
+
+
 def test_folder_grant_requires_explicit_confirmation(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "data_dir", str(tmp_path / "db"))
     folder = tmp_path / "approved"
@@ -92,6 +102,13 @@ def test_api_memory_requires_enable_and_supports_delete(tmp_path, monkeypatch):
     assert client.get("/api/memory").json()["items"][0]["content"] == "A private note"
     deleted = client.delete(f"/api/memory/{created.json()['id']}")
     assert deleted.status_code == 200
+
+
+def test_api_rejects_obvious_credentials(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "data_dir", str(tmp_path))
+    storage.set_memory_enabled(True)
+    response = client.post("/api/memory", json={"content": "api_key=abc123"})
+    assert response.status_code == 400
 
 
 def test_untrusted_browser_origin_is_rejected():
