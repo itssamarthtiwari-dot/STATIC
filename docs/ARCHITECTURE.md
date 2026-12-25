@@ -17,7 +17,7 @@ STATIC is a local-first personal assistant. The local model proposes language an
 ### Memory
 - Disabled by default; the user must explicitly enable it.
 - Only notes manually submitted through the memory panel are saved.
-- Notes can be listed, individually deleted, or all deleted.
+- Notes can be listed, edited, individually deleted, or all deleted.
 - Disabling memory stops retrieval but does not erase existing notes.
 - At most 500 notes are retained; each note is limited to 4,000 characters.
 - Obvious credential-like strings are rejected.
