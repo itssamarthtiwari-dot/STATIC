@@ -14,7 +14,7 @@ STATIC is a personal AI assistant designed around privacy, transparency, and use
 
 ### Phase 2 — Private context
 - Memory is disabled by default and requires an explicit opt-in.
-- Only manually saved notes are stored; users can inspect and delete notes.
+- Only manually saved notes are stored; users can inspect, edit, and delete notes.
 - Disabling memory stops retrieval; saved notes remain until deleted.
 - Obvious credential-like content is rejected.
 - Read-only File Hunter searches only folders the user explicitly approves and can revoke.
