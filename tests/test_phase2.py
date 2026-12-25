@@ -1,3 +1,7 @@
+import os
+import shutil
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from static_core import storage
@@ -60,16 +64,29 @@ def test_folder_grant_requires_explicit_confirmation(tmp_path, monkeypatch):
 
 def test_file_hunter_reads_only_supported_non_secret_files(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "data_dir", str(tmp_path / "db"))
-    folder = tmp_path / "approved"
-    folder.mkdir()
-    (folder / "notes.md").write_text("STATIC project uses a local-first architecture.", encoding="utf-8")
-    (folder / ".env").write_text("STATIC_SECRET=should never appear", encoding="utf-8")
-    (folder / "passwords.txt").write_text("STATIC password should never appear", encoding="utf-8")
-    approve_folder(str(folder), confirmed=True)
-    results = search_approved_folders("local-first architecture")
-    assert len(results) == 1
-    assert results[0]["path"].endswith("notes.md")
-    assert "local-first" in results[0]["excerpt"]
+    if os.name == "nt":
+        folder = Path.home() / "Documents" / "STATIC_TESTS" / tmp_path.name
+    else:
+        folder = tmp_path / "approved"
+    folder.mkdir(parents=True)
+    try:
+        (folder / "notes.md").write_text(
+            "STATIC project uses a local-first architecture.", encoding="utf-8"
+        )
+        (folder / ".env").write_text(
+            "STATIC_SECRET=should never appear", encoding="utf-8"
+        )
+        (folder / "passwords.txt").write_text(
+            "STATIC password should never appear", encoding="utf-8"
+        )
+        approve_folder(str(folder), confirmed=True)
+        results = search_approved_folders("local-first architecture")
+        assert len(results) == 1
+        assert results[0]["path"].endswith("notes.md")
+        assert "local-first" in results[0]["excerpt"]
+    finally:
+        if os.name == "nt":
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def test_system_folders_are_rejected(tmp_path, monkeypatch):
