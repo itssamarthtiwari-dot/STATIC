@@ -11,10 +11,6 @@ BLOCKED_PARTS = {
     ".ssh", ".gnupg", ".aws", ".azure", ".kube", ".config",
     "appdata", "program files", "program files (x86)", "windows",
 }
-BLOCKED_NAMES = {
-    ".env", ".env.local", ".env.production", "credentials", "id_rsa",
-    "id_ed25519", "secrets.txt", "passwords.txt", "token.txt",
-}
 MAX_FILE_BYTES = 512 * 1024
 MAX_FILES_PER_SEARCH = 300
 MAX_RESULTS = 20
@@ -67,6 +63,14 @@ def _is_within(path: Path, root: Path) -> bool:
         return False
 
 
+def _blocked_filename(filename: str) -> bool:
+    lowered = filename.casefold()
+    if lowered.startswith("."):
+        return True
+    risky_terms = ("credential", "password", "secret", "token", "private_key", "id_rsa")
+    return any(term in lowered for term in risky_terms)
+
+
 def search_approved_folders(query: str, folder_id: int | None = None) -> list[dict[str, str]]:
     query = query.strip()
     if len(query) < 2 or len(query) > 200:
@@ -79,9 +83,11 @@ def search_approved_folders(query: str, folder_id: int | None = None) -> list[di
     results: list[dict[str, str]] = []
     inspected = 0
     for item in folders:
-        root = Path(item["path"])
+        stored_root = Path(item["path"])
+        if stored_root.is_symlink():
+            continue
         try:
-            root = root.resolve(strict=True)
+            root = stored_root.resolve(strict=True)
         except (OSError, RuntimeError):
             continue
         if not root.is_dir():
@@ -98,9 +104,9 @@ def search_approved_folders(query: str, folder_id: int | None = None) -> list[di
                 if inspected > MAX_FILES_PER_SEARCH:
                     return results
                 path = Path(current) / filename
-                if path.is_symlink() or path.suffix.casefold() not in ALLOWED_EXTENSIONS:
+                if path.is_symlink() or _blocked_filename(filename):
                     continue
-                if filename.casefold() in BLOCKED_NAMES or filename.startswith("."):
+                if path.suffix.casefold() not in ALLOWED_EXTENSIONS:
                     continue
                 try:
                     resolved = path.resolve(strict=True)
