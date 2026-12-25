@@ -1,6 +1,7 @@
 """Read-only, on-demand text search within explicitly approved folders."""
 import os
 import re
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,16 @@ class FolderAccessError(ValueError):
     pass
 
 
+def _is_hidden(path: Path) -> bool:
+    if path.name.startswith("."):
+        return True
+    try:
+        attributes = path.stat(follow_symlinks=False).st_file_attributes
+    except (OSError, AttributeError):
+        return False
+    return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_HIDDEN", 0))
+
+
 def _safe_path(raw_path: str) -> Path:
     candidate = Path(raw_path).expanduser()
     if candidate.is_symlink():
@@ -28,12 +39,14 @@ def _safe_path(raw_path: str) -> Path:
         resolved = candidate.resolve(strict=True)
     except (OSError, RuntimeError) as exc:
         raise FolderAccessError("That folder does not exist or cannot be accessed.") from exc
+    if os.name == "nt" and str(resolved).startswith("\\\\"):
+        raise FolderAccessError("Network shares cannot be approved; choose a local folder.")
     if not resolved.is_dir() or resolved == Path(resolved.anchor):
         raise FolderAccessError("Choose a normal folder, not a drive or filesystem root.")
     parts = {part.casefold() for part in resolved.parts}
     if parts & BLOCKED_PARTS:
         raise FolderAccessError("System and credential-related folders cannot be approved.")
-    if resolved.name.startswith("."):
+    if _is_hidden(resolved):
         raise FolderAccessError("Hidden folders cannot be approved.")
     return resolved
 
@@ -95,7 +108,7 @@ def search_approved_folders(query: str, folder_id: int | None = None) -> list[di
         for current, dirs, filenames in os.walk(root, followlinks=False):
             dirs[:] = [
                 name for name in dirs
-                if not name.startswith(".")
+                if not _is_hidden(Path(current) / name)
                 and name.casefold() not in BLOCKED_PARTS
                 and not (Path(current) / name).is_symlink()
             ]
@@ -104,7 +117,7 @@ def search_approved_folders(query: str, folder_id: int | None = None) -> list[di
                 if inspected > MAX_FILES_PER_SEARCH:
                     return results
                 path = Path(current) / filename
-                if path.is_symlink() or _blocked_filename(filename):
+                if path.is_symlink() or _is_hidden(path) or _blocked_filename(filename):
                     continue
                 if path.suffix.casefold() not in ALLOWED_EXTENSIONS:
                     continue
