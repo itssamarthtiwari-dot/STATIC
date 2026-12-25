@@ -73,17 +73,48 @@ async function loadMemory() {
     empty.textContent = "No saved notes.";
     memoryList.append(empty);
   }
-  data.items.forEach(item => addItem(
-    memoryList,
-    "Note #" + item.id,
-    item.content + " · " + item.created_at,
-    "Delete",
-    async () => {
+  data.items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "saved-item";
+    const copy = document.createElement("div");
+    copy.className = "saved-copy";
+    const heading = document.createElement("strong");
+    heading.textContent = "Note #" + item.id;
+    const description = document.createElement("p");
+    description.textContent = item.content + " · " + item.created_at;
+    copy.append(heading, description);
+    const actions = document.createElement("div");
+    actions.className = "saved-actions";
+    const edit = document.createElement("button");
+    edit.className = "text-button";
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", async () => {
+      const next = prompt("Edit this saved note:", item.content);
+      if (next === null || !next.trim()) return;
+      try {
+        await api("/api/memory/" + item.id, {
+          method: "PUT",
+          body: JSON.stringify({content: next.trim()})
+        });
+        await loadMemory();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+    const remove = document.createElement("button");
+    remove.className = "text-button danger";
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", async () => {
       if (!confirm("Delete this saved note?")) return;
       await api("/api/memory/" + item.id, {method: "DELETE"});
       await loadMemory();
-    }
-  ));
+    });
+    actions.append(edit, remove);
+    row.append(copy, actions);
+    memoryList.append(row);
+  });
 }
 
 async function loadFolders() {
