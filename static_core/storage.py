@@ -108,6 +108,19 @@ def list_memories() -> list[dict[str, Any]]:
         return [dict(row) for row in rows]
 
 
+def update_memory(memory_id: int, content: str) -> bool:
+    if any(pattern.search(content) for pattern in _SECRET_PATTERNS):
+        raise ValueError(
+            "This looks like a password, token, or private key. STATIC will not store credentials."
+        )
+    initialize()
+    with connect() as db:
+        cursor = db.execute(
+            "UPDATE memories SET content=? WHERE id=?", (content.strip(), memory_id)
+        )
+        return cursor.rowcount > 0
+
+
 def delete_memory(memory_id: int) -> bool:
     initialize()
     with connect() as db:
