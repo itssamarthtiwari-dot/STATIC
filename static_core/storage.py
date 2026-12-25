@@ -16,11 +16,16 @@ def data_directory() -> Path:
     else:
         path = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "STATIC"
     path.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        path.chmod(0o700)
     return path
 
 
 def connect() -> sqlite3.Connection:
-    connection = sqlite3.connect(data_directory() / "static.sqlite3", timeout=5)
+    database = data_directory() / "static.sqlite3"
+    connection = sqlite3.connect(database, timeout=5)
+    if os.name != "nt":
+        database.chmod(0o600)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA journal_mode=WAL")
     connection.execute("PRAGMA foreign_keys=ON")
@@ -68,7 +73,6 @@ def set_memory_enabled(enabled: bool) -> None:
 def save_memory(content: str) -> dict[str, Any]:
     if not memory_enabled():
         raise PermissionError("Enable private memory before saving anything.")
-    initialize()
     with connect() as db:
         cursor = db.execute("INSERT INTO memories(content) VALUES(?)", (content.strip(),))
         db.execute(
@@ -122,7 +126,6 @@ def search_memories(query: str, limit: int = 5) -> list[str]:
 
 
 def add_allowed_folder(path: str) -> dict[str, Any]:
-    initialize()
     with connect() as db:
         cursor = db.execute("INSERT INTO allowed_folders(path) VALUES(?)", (path,))
         row = db.execute(
