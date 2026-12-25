@@ -1,17 +1,19 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from static_core import storage
 from static_core.config import settings
-from static_core.file_hunter import FolderAccessError, approve_folder, revoke_folder, search_approved_folders
+from static_core.file_hunter import (
+    FolderAccessError, approve_folder, revoke_folder, search_approved_folders,
+)
 from static_core.ollama_client import OllamaUnavailable, generate_reply
 from static_core.planner import classify_intent
 from static_core.schemas import (
     ChatRequest, ChatResponse, FileSearchRequest, FolderGrantRequest,
     HealthResponse, MemoryCreateRequest, MemoryToggleRequest,
 )
-from static_core import storage
 
 app = FastAPI(
     title="STATIC",
@@ -34,7 +36,10 @@ async def protect_browser_origin(request, call_next):
             f"http://localhost:{settings.port}",
         }
         if origin not in allowed:
-            return HTTPException(status_code=403, detail="Untrusted browser origin")
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Untrusted browser origin"},
+            )
     return await call_next(request)
 
 
@@ -83,10 +88,13 @@ async def memory_status():
 @app.post("/api/memory/toggle")
 async def memory_toggle(request: MemoryToggleRequest):
     storage.set_memory_enabled(request.enabled)
-    return {"enabled": request.enabled, "message": (
-        "Memory enabled. Only notes you explicitly save will be stored."
-        if request.enabled else "Memory disabled. Saved notes remain until you delete them."
-    )}
+    return {
+        "enabled": request.enabled,
+        "message": (
+            "Memory enabled. Only notes you explicitly save will be stored."
+            if request.enabled else "Memory disabled. Saved notes remain until you delete them."
+        ),
+    }
 
 
 @app.get("/api/memory")
@@ -97,10 +105,9 @@ async def memory_list():
 @app.post("/api/memory")
 async def memory_create(request: MemoryCreateRequest):
     try:
-        item = storage.save_memory(request.content)
+        return storage.save_memory(request.content)
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
-    return item
 
 
 @app.delete("/api/memory/{memory_id}")
