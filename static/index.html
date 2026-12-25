@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>STATIC — Local Intelligence</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="STATIC home"><span class="brand-mark">S</span><span>STATIC</span></a>
+      <div class="status"><span class="pulse"></span><span id="connection">Checking local core…</span></div>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">YOUR PRIVATE INTELLIGENCE SYSTEM</p>
+      <h1>Think clearly.<br><span>Stay in control.</span></h1>
+      <p class="intro">A local-first assistant, built around your privacy and your permission.</p>
+    </section>
+    <section class="chat-panel" aria-label="Chat with STATIC">
+      <div class="panel-heading"><div><p class="eyebrow">LOCAL CORE</p><h2>Conversation</h2></div><span class="local-tag">ON-DEVICE ROUTE</span></div>
+      <div id="messages" class="messages" aria-live="polite">
+        <article class="message assistant"><span class="speaker">STATIC</span><p>Core interface ready. Connect Ollama locally, then ask me something.</p></article>
+      </div>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="prompt">Message STATIC</label>
+        <textarea id="prompt" rows="2" maxlength="8000" placeholder="Ask STATIC anything…" required></textarea>
+        <button id="send" type="submit">Send <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="footnote">Phase 1 · No file access, web browsing, memory, or desktop actions are enabled.</p>
+    </section>
+    <footer><span>STATIC / ETHICAL JARVIS</span><span>LOCAL BY DEFAULT · PERMISSION FIRST</span></footer>
+  </main>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
